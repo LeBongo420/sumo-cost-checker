@@ -1,0 +1,13 @@
+{
+  "name": "sumo-cost-checker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Test $SUMO mining cost checker: devnet fees plus live SOL price from CoinGecko API.",
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\"",
+    "config": "node scripts/make-config.mjs",
+    "serve": "node scripts/serve.mjs",
+    "screenshots": "node scripts/screenshots.mjs"
+  },
+  "engines": { "node": ">=18" }
+}

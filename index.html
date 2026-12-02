@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$SUMO Mining Cost Checker (devnet)</title>
+<meta name="description" content="Check what it costs to mine test $SUMO on Solana devnet, in SOL, GBP and USD, using live prices from CoinGecko API. Test $SUMO has no monetary value.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the checker</a>
+
+<header class="top">
+  <div class="wrap top-row">
+    <div>
+      <h1>$SUMO Mining Cost Checker</h1>
+      <p class="sub">What does one mining attempt cost, and is it worth running today?</p>
+    </div>
+    <button id="theme" type="button" class="btn small" aria-pressed="false">Theme: light</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="notice" role="note">
+    <p><strong>Devnet only.</strong> This page only reads Solana devnet (the test network). It never signs or sends anything.</p>
+    <p><strong>Test $SUMO has no monetary value.</strong> Devnet SOL is free from the faucet, so you pay nothing real. The GBP and USD figures show what the same fees <em>would</em> cost if the SOL were real, at today's price.</p>
+  </div>
+</div>
+
+<main id="main" class="wrap">
+
+  <section aria-labelledby="h-wallet" class="card">
+    <h2 id="h-wallet">1. Your wallet</h2>
+    <p class="hint">Paste a devnet wallet address, or connect Phantom or Solflare (connecting only shares your public address; nothing is signed).</p>
+    <form id="wallet-form" autocomplete="off">
+      <label for="wallet">Devnet wallet address</label>
+      <input id="wallet" name="wallet" type="text" inputmode="text" spellcheck="false" placeholder="Paste a wallet address" aria-describedby="wallet-msg">
+      <div class="row">
+        <button type="submit" class="btn primary">Check wallet</button>
+        <button type="button" id="connect-phantom" class="btn">Connect Phantom</button>
+        <button type="button" id="connect-solflare" class="btn">Connect Solflare</button>
+        <button type="button" id="use-latest" class="btn">Try the latest miner</button>
+      </div>
+    </form>
+    <p id="wallet-msg" class="msg" role="status" aria-live="polite"></p>
+
+    <div id="wallet-out" hidden>
+      <h3 id="wallet-title">Wallet</h3>
+      <dl class="grid" id="wallet-grid"></dl>
+      <p class="hint" id="wallet-note"></p>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-worth" class="card">
+    <h2 id="h-worth">2. Is it worth running today?</h2>
+    <p class="hint">An <strong>attempt</strong> is one solution sent to the network. Your PC's guesses cost nothing; only sending a solution pays the network fee.</p>
+    <div class="rate">
+      <label for="rate">Attempts per hour</label>
+      <div class="row">
+        <input id="rate" type="number" min="0" max="3600" step="1" value="30" inputmode="numeric">
+        <input id="rate-slider" type="range" min="0" max="240" step="1" value="30" aria-label="Attempts per hour slider">
+      </div>
+      <p class="hint" id="rate-hint"></p>
+    </div>
+
+    <div id="verdict" class="verdict" data-level="loading" role="status" aria-live="polite">
+      <p class="verdict-head"><span class="icon" aria-hidden="true">…</span> <span id="verdict-head">Loading fees and price…</span></p>
+      <ul id="verdict-reasons"></ul>
+    </div>
+
+    <table class="costs" id="cost-table">
+      <caption>What this rate costs (real fees on devnet, converted with CoinGecko's live SOL price)</caption>
+      <thead><tr><th scope="col">Period</th><th scope="col">SOL</th><th scope="col">GBP (£)</th><th scope="col">USD ($)</th></tr></thead>
+      <tbody id="cost-body"></tbody>
+    </table>
+    <p id="readout" class="readout"></p>
+  </section>
+
+  <section aria-labelledby="h-net" class="card">
+    <h2 id="h-net">3. Network fees right now (devnet)</h2>
+    <p id="net-msg" class="msg" role="status" aria-live="polite">Loading…</p>
+    <dl class="grid" id="net-grid"></dl>
+  </section>
+
+  <section aria-labelledby="h-price" class="card">
+    <h2 id="h-price">4. SOL price and history <span class="by">Data by CoinGecko API</span></h2>
+    <p id="price-msg" class="msg" role="status" aria-live="polite">Loading…</p>
+    <dl class="grid" id="price-grid"></dl>
+    <div class="row range">
+      <span id="range-label">History:</span>
+      <div role="group" aria-labelledby="range-label" class="seg">
+        <button type="button" class="btn small" data-days="1" aria-pressed="false">1 day</button>
+        <button type="button" class="btn small" data-days="7" aria-pressed="true">7 days</button>
+        <button type="button" class="btn small" data-days="30" aria-pressed="false">30 days</button>
+      </div>
+    </div>
+    <figure>
+      <div id="chart" role="img" aria-labelledby="chart-summary"></div>
+      <figcaption id="chart-summary"></figcaption>
+    </figure>
+    <details>
+      <summary>Show the price history as a table</summary>
+      <table class="costs" id="hist-table">
+        <caption>SOL price in GBP, sampled from CoinGecko API history</caption>
+        <thead><tr><th scope="col">Time</th><th scope="col">SOL in £</th></tr></thead>
+        <tbody id="hist-body"></tbody>
+      </table>
+    </details>
+  </section>
+
+</main>
+
+<footer class="wrap foot">
+  <p><strong>Data by <a href="https://www.coingecko.com/en/api" rel="noopener">CoinGecko API</a>.</strong> Prices are live, can lag, and are not financial advice.</p>
+  <p>Solana devnet data is read from the public devnet RPC and the Sumo Frog program. Test $SUMO and devnet SOL have no monetary value. Nothing on this page is an offer, advice or a financial promotion.</p>
+  <p id="foot-build" class="hint"></p>
+</footer>
+
+<script src="src/config.js"></script>
+<script src="config.local.js"></script>
+<script src="src/cost.js"></script>
+<script src="src/solana.js"></script>
+<script src="src/coingecko.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>
