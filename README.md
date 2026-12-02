@@ -6,6 +6,9 @@ It reads the Sumo Frog proof-of-work program on **Solana devnet**, takes live ne
 
 Built for the **Long Tail** hackathon (CoinGecko API x Superteam, 1 to 15 Dec 2026), **Consumer Apps** track.
 
+**Live demo:** <https://lebongo420.github.io/sumo-cost-checker/>  
+**Source:** <https://github.com/LeBongo420/sumo-cost-checker>
+
 > **Devnet only. Test $SUMO has no monetary value.** Devnet SOL is free from the faucet, so nobody pays anything real. The GBP and USD figures show what the same fees *would* cost if the SOL were real, at today's price. Nothing here is advice, an offer, or a financial promotion. Nothing on this page can sign or send a transaction.
 
 Data by [CoinGecko API](https://www.coingecko.com/en/api).
@@ -80,7 +83,7 @@ You need [Node.js](https://nodejs.org) 18 or newer (22 or newer for the screensh
 
 1. Get the code and open a terminal in the folder.
 2. Run the tests: `npm test` (all 51 should pass).
-3. Start the page: `node scripts/serve.mjs` then open <http://127.0.0.1:8099/index.html>. The server only listens on your own computer.
+3. Or just open the [live demo](https://lebongo420.github.io/sumo-cost-checker/). To run it on your own computer instead: `node scripts/serve.mjs` then open <http://127.0.0.1:8099/index.html>. The local server only listens on your own computer.
    - You can also open `index.html` directly in a browser. Phantom and Solflare connect best when the page is served as above.
 4. Paste a devnet wallet address and press **Check wallet**, or press **Try the latest miner**.
 5. Optional: use your own CoinGecko key or RPC.
