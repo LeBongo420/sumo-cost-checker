@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>$SUMO Mining Cost Checker (devnet)</title>
-<meta name="description" content="Check what it costs to mine test $SUMO on Solana devnet, in SOL, GBP and USD, using live prices from CoinGecko API. Test $SUMO has no monetary value.">
+<meta name="description" content="Check what it costs to mine test $SUMO on Solana devnet, in SOL and USD, using live prices from CoinGecko API. Test $SUMO has no monetary value.">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -23,7 +23,7 @@
 <div class="wrap">
   <div class="notice" role="note">
     <p><strong>Devnet only.</strong> This page only reads Solana devnet (the test network). It never signs or sends anything.</p>
-    <p><strong>Test $SUMO has no monetary value.</strong> Devnet SOL is free from the faucet, so you pay nothing real. The GBP and USD figures show what the same fees <em>would</em> cost if the SOL were real, at today's price.</p>
+    <p><strong>Test $SUMO has no monetary value.</strong> Devnet SOL is free from the faucet, so you pay nothing real. The USD figures show what the same fees <em>would</em> cost if the SOL were real, at today's price.</p>
   </div>
 </div>
 
@@ -70,7 +70,7 @@
 
     <table class="costs" id="cost-table">
       <caption>What this rate costs (real fees on devnet, converted with CoinGecko's live SOL price)</caption>
-      <thead><tr><th scope="col">Period</th><th scope="col">SOL</th><th scope="col">GBP (£)</th><th scope="col">USD ($)</th></tr></thead>
+      <thead><tr><th scope="col">Period</th><th scope="col">SOL</th><th scope="col">USD ($)</th></tr></thead>
       <tbody id="cost-body"></tbody>
     </table>
     <p id="readout" class="readout"></p>
@@ -101,8 +101,8 @@
     <details>
       <summary>Show the price history as a table</summary>
       <table class="costs" id="hist-table">
-        <caption>SOL price in GBP, sampled from CoinGecko API history</caption>
-        <thead><tr><th scope="col">Time</th><th scope="col">SOL in £</th></tr></thead>
+        <caption>SOL price in USD, sampled from CoinGecko API history</caption>
+        <thead><tr><th scope="col">Time</th><th scope="col">SOL in $</th></tr></thead>
         <tbody id="hist-body"></tbody>
       </table>
     </details>

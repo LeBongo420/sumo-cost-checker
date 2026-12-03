@@ -1,5 +1,5 @@
 // Pure cost maths for the $SUMO mining cost checker. No network, no DOM, so it is easy to test.
-// Everything here is DEVNET. Test $SUMO and devnet SOL have no monetary value; the GBP and USD
+// Everything here is DEVNET. Test $SUMO and devnet SOL have no monetary value; the USD
 // figures show what the same fees WOULD cost if the SOL were real, at CoinGecko's live price.
 (function (root) {
   "use strict";
@@ -35,11 +35,10 @@
     return failed / statuses.length;
   }
 
-  // Convert a SOL amount using CoinGecko prices: { gbp, usd }.
+  // Convert a SOL amount using CoinGecko's live USD price: { usd }.
   function convert(sol, price) {
     return {
       sol,
-      gbp: price && Number.isFinite(price.gbp) ? sol * price.gbp : null,
       usd: price && Number.isFinite(price.usd) ? sol * price.usd : null,
     };
   }
@@ -121,7 +120,7 @@
   //   fees more than 3x the base fee            -> caution
   //   chosen rate above the useful rate         -> caution
   //   wallet SOL lasts under 7 days             -> caution; under 1 day -> stop
-  //   no price available                        -> caution (cannot convert to GBP/USD)
+  //   no price available                        -> caution (cannot convert to USD)
   //   rate is 0                                 -> stop (nothing is running)
   function verdict(input) {
     const reasons = [];
@@ -158,7 +157,7 @@
     }
     if (!hasPrice) {
       bump("caution");
-      reasons.push("The CoinGecko price could not be loaded, so GBP and USD figures are missing.");
+      reasons.push("The CoinGecko price could not be loaded, so USD figures are missing.");
     }
     if (level === "go" && !reasons.length) reasons.push("Fees are normal and your rate is within what the network can use.");
 

@@ -32,7 +32,7 @@ Target: **3:00 or just under**. Record the browser window at about 1280 x 720, l
 
 **Do:** Scroll to section 2. Type 30 into **Attempts per hour**. Point at the GO verdict and the cost table.
 
-**Say:** "One attempt costs about five thousand lamports, which is 0.000005 SOL. At 30 an hour that is 0.0036 SOL a day. CoinGecko's live SOL price turns that into pounds and dollars: about twenty pence a day, if the SOL were real. It is not real; this is devnet, so I pay nothing. The wallet's test SOL would last about a month at this rate."
+**Say:** "One attempt costs about five thousand lamports, which is 0.000005 SOL. At 30 an hour that is 0.0036 SOL a day. CoinGecko's live SOL price turns that into dollars: a few tens of cents a day, if the SOL were real. It is not real; this is devnet, so I pay nothing. The wallet's test SOL would last about a month at this rate."
 
 **Do:** Read the plain-English paragraph under the table. Then drag the slider up to 200.
 
@@ -54,9 +54,9 @@ Target: **3:00 or just under**. Record the browser window at about 1280 x 720, l
 
 **Say:** "CoinGecko API powers the money side."
 
-**Do:** Scroll to section 4. Point at the GBP and USD price cards and the "Onchain SOL price" cross-check. Click **30 days**. Point at the chart's High and Low labels and read the summary line underneath.
+**Do:** Scroll to section 4. Point at the USD price card and the "Onchain SOL price" cross-check. Click **30 days**. Point at the chart's High and Low labels and read the summary line underneath.
 
-**Say:** "Live SOL price in pounds and dollars, plus the 24 hour move. An onchain DEX price as a cross-check. And price history, so you can see why the same fee costs a little more or less in pounds from one week to the next. It all uses CoinGecko's public key-free endpoints, with caching, and a last-known-price fallback if the API is busy."
+**Say:** "Live SOL price in dollars, plus the 24 hour move. An onchain DEX price as a cross-check. And price history, so you can see why the same fee costs a little more or less in dollars from one week to the next. It all uses CoinGecko's public key-free endpoints, with caching, and a last-known-price fallback if the API is busy."
 
 ## 2:50 to 3:00: Close
 

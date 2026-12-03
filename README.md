@@ -2,14 +2,14 @@
 
 A small static web page that answers one plain question: **what does it cost to mine test $SUMO, and is it worth running today?**
 
-It reads the Sumo Frog proof-of-work program on **Solana devnet**, takes live network fees, and converts them to **GBP and USD using the CoinGecko API**. You paste a devnet wallet address (or connect Phantom or Solflare) and pick how many attempts per hour you would run. It shows your test balance and mined stats, the cost per attempt, per hour and per day, and a clear GO / CAUTION / STOP readout.
+It reads the Sumo Frog proof-of-work program on **Solana devnet**, takes live network fees, and converts them to **USD using the CoinGecko API**. You paste a devnet wallet address (or connect Phantom or Solflare) and pick how many attempts per hour you would run. It shows your test balance and mined stats, the cost per attempt, per hour and per day, and a clear GO / CAUTION / STOP readout.
 
 Built for the **Long Tail** hackathon (CoinGecko API x Superteam, 1 to 15 Dec 2026), **Consumer Apps** track.
 
 **Live demo:** <https://lebongo420.github.io/sumo-cost-checker/>  
 **Source:** <https://github.com/LeBongo420/sumo-cost-checker>
 
-> **Devnet only. Test $SUMO has no monetary value.** Devnet SOL is free from the faucet, so nobody pays anything real. The GBP and USD figures show what the same fees *would* cost if the SOL were real, at today's price. Nothing here is advice, an offer, or a financial promotion. Nothing on this page can sign or send a transaction.
+> **Devnet only. Test $SUMO has no monetary value.** Devnet SOL is free from the faucet, so nobody pays anything real. The USD figures show what the same fees *would* cost if the SOL were real, at today's price. Nothing here is advice, an offer, or a financial promotion. Nothing on this page can sign or send a transaction.
 
 Data by [CoinGecko API](https://www.coingecko.com/en/api).
 
@@ -24,9 +24,9 @@ The Sumo Frog program, the Windows miner and the project website are **existing 
 Everything new:
 
 - **Cost checker page** (`index.html`, `styles.css`, `src/app.js`): one static page, no build step, no server, no libraries.
-- **Cost maths** (`src/cost.js`): cost per attempt, per hour and per day in SOL, GBP and USD; fee per test SUMO; how many days a wallet's SOL lasts; the useful attempts-per-hour limit from the network's block time; the GO / CAUTION / STOP verdict; price statistics for the chart.
+- **Cost maths** (`src/cost.js`): cost per attempt, per hour and per day in SOL and USD; fee per test SUMO; how many days a wallet's SOL lasts; the useful attempts-per-hour limit from the network's block time; the GO / CAUTION / STOP verdict; price statistics for the chart.
 - **Devnet reader** (`src/solana.js`): a tiny JSON-RPC client written from scratch (base58, retry on rate limits, devnet-only guard), a decoder for the program's config account, a decoder for the program's block-found event, a wallet loader (SOL, test SUMO, recent blocks found, fees paid), and a recent-fees sampler.
-- **CoinGecko client** (`src/coingecko.js`): live SOL price in GBP and USD, SOL price history, and an onchain (DEX) price cross-check, with caching, a "last known price" fallback and optional key support.
+- **CoinGecko client** (`src/coingecko.js`): live SOL price in USD, SOL price history in USD, and an onchain (DEX) price cross-check, with caching, a "last known price" fallback and optional key support.
 - **Wallet input**: paste an address, connect Phantom or Solflare (public address only), or press "Try the latest miner".
 - **Price chart**: a hand-drawn SVG line chart for 1, 7 or 30 days, with High and Low labelled in words, a written summary and a data table.
 - **Accessible design**: strong contrast in light and dark themes, a theme switch, and status shown with words and shapes, never colour alone (the author is colour blind).
@@ -40,8 +40,8 @@ CoinGecko data is the core of the page. It turns the SOL fee into money, shows h
 
 | Endpoint | What it gives | Where it shows |
 | --- | --- | --- |
-| `GET /api/v3/simple/price?ids=solana&vs_currencies=gbp,usd&include_24hr_change=true` | Live SOL price in GBP and USD, plus the 24 hour change | Section 2 cost table and readout, section 3 fee cards, section 4 price cards |
-| `GET /api/v3/coins/solana/market_chart?vs_currency=gbp&days=1\|7\|30` | SOL price history in GBP | Section 4 chart, the written summary, and the data table |
+| `GET /api/v3/simple/price?ids=solana&vs_currencies=usd&include_24hr_change=true` | Live SOL price in USD, plus the 24 hour change | Section 2 cost table and readout, section 3 fee cards, section 4 price cards |
+| `GET /api/v3/coins/solana/market_chart?vs_currency=usd&days=1\|7\|30` | SOL price history in USD | Section 4 chart, the written summary, and the data table |
 | `GET /api/v3/onchain/simple/networks/solana/token_price/<wrapped SOL>` | Onchain (DEX) SOL price in USD | Section 4 "Onchain SOL price" card, a cross-check against the market price |
 
 How it affects the answer: the verdict, the cost table and the plain-English readout all use the live price. If CoinGecko cannot be reached, the page says so, shows the **last known price** with its time if it has one, and downgrades the verdict to CAUTION. It never invents a price.
@@ -68,7 +68,7 @@ A "guess #" is a number the miner tries on your own PC; guesses are free. An **a
 
 - Cost of one attempt = the **median fee** of the latest submissions to the program (falls back to the standard 5,000 lamports, shown clearly, if fees cannot be loaded).
 - Per hour = per attempt x attempts per hour. Per day = per hour x 24. 1 SOL = 1,000,000,000 lamports.
-- GBP and USD = SOL cost x CoinGecko's live SOL price.
+- USD = SOL cost x CoinGecko's live SOL price in USD.
 - Days of runway = the wallet's test SOL / SOL cost per day.
 - Fee per test SUMO = fee / SUMO minted by one accepted block.
 - Verdict rules:
@@ -131,7 +131,7 @@ Screenshots show real devnet and CoinGecko data from the day they were taken, wi
 
 - Only a wallet's most recent transactions are read, so older blocks are not counted. The page says so.
 - The public devnet RPC rate-limits. The page retries, caches confirmed transactions, and says when it could read only some of them.
-- Test SUMO has no price, so there is no GBP value for the SUMO itself, only for the fees.
+- Test SUMO has no price, so there is no USD value for the SUMO itself, only for the fees.
 - Devnet can be reset by Solana at any time.
 
 ## Files

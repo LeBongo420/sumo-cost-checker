@@ -1,4 +1,4 @@
-// CoinGecko API client. Core data for the cost checker: the live SOL price in GBP and USD,
+// CoinGecko API client. Core data for the cost checker: the live SOL price in USD,
 // SOL price history, and an onchain (DEX) SOL price as a cross-check.
 // Uses the public key-free endpoints by default. An optional key is read from config.local.js
 // (gitignored) and sent as a header. Data by CoinGecko API: https://www.coingecko.com/en/api
@@ -39,12 +39,12 @@
 
     return {
       usingKey: !!o.key, base,
-      // Live SOL price in GBP and USD, with the 24 hour change.
+      // Live SOL price in USD, with the 24 hour change.
       async solPrice() {
-        const j = await get("/simple/price", { ids: "solana", vs_currencies: "gbp,usd", include_24hr_change: "true", include_last_updated_at: "true" }, 30_000);
+        const j = await get("/simple/price", { ids: "solana", vs_currencies: "usd", include_24hr_change: "true", include_last_updated_at: "true" }, 30_000);
         const s = j.solana;
-        if (!s || !Number.isFinite(s.gbp) || !Number.isFinite(s.usd)) throw new Error("CoinGecko API returned no SOL price.");
-        return { gbp: s.gbp, usd: s.usd, gbpChange24h: s.gbp_24h_change, usdChange24h: s.usd_24h_change,
+        if (!s || !Number.isFinite(s.usd)) throw new Error("CoinGecko API returned no SOL price.");
+        return { usd: s.usd, usdChange24h: s.usd_24h_change,
           updatedAt: s.last_updated_at ? s.last_updated_at * 1000 : j.fetchedAt, fetchedAt: j.fetchedAt, fromCache: j.fromCache };
       },
       // SOL price history in a currency over `days` days: [[timeMs, price], ...]

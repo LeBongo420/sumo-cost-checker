@@ -29,20 +29,20 @@ test("failed share", () => {
   assert.equal(C.failedShare([true, true]), 0);
 });
 
-test("cost for a rate: per attempt, hour and day in SOL, GBP and USD", () => {
-  const price = { gbp: 50, usd: 70 };
+test("cost for a rate: per attempt, hour and day in SOL and USD", () => {
+  const price = { usd: 70 };
   const c = C.costForRate(30, 5000, price);
   close(c.perAttempt.sol, 0.000005);
   close(c.perHour.sol, 0.00015);
   close(c.perDay.sol, 0.0036);
-  close(c.perAttempt.gbp, 0.00025);
-  close(c.perDay.gbp, 0.18);
+  close(c.perAttempt.usd, 0.00035);
   close(c.perDay.usd, 0.252);
+  assert.equal(c.perDay.gbp, undefined);
   assert.equal(c.attemptsPerDay, 720);
 });
 
 test("cost scales linearly with rate and with fee", () => {
-  const price = { gbp: 55.55, usd: 72.3 };
+  const price = { usd: 72.3 };
   const a = C.costForRate(10, 5000, price).perDay.sol;
   const b = C.costForRate(20, 5000, price).perDay.sol;
   const d = C.costForRate(10, 10000, price).perDay.sol;
@@ -51,16 +51,15 @@ test("cost scales linearly with rate and with fee", () => {
 });
 
 test("rate 0 costs nothing; a negative rate is rejected", () => {
-  const c = C.costForRate(0, 5000, { gbp: 50, usd: 70 });
+  const c = C.costForRate(0, 5000, { usd: 70 });
   assert.equal(c.perDay.sol, 0);
-  assert.equal(c.perDay.gbp, 0);
+  assert.equal(c.perDay.usd, 0);
   assert.throws(() => C.costForRate(-1, 5000, null), RangeError);
   assert.throws(() => C.costForRate("abc", 5000, null), RangeError);
 });
 
-test("missing price leaves GBP and USD null, not zero", () => {
+test("missing price leaves USD null, not zero", () => {
   const c = C.costForRate(30, 5000, null);
-  assert.equal(c.perDay.gbp, null);
   assert.equal(c.perDay.usd, null);
   assert.ok(c.perDay.sol > 0);
 });
@@ -138,9 +137,9 @@ test("verdict with no wallet still works", () => {
 test("number formatting", () => {
   assert.equal(C.solText(0.000005), "0.000005 SOL");
   assert.equal(C.solText(0.0036), "0.0036 SOL");
-  assert.equal(C.money(0.2, "£"), "£0.20");
-  assert.equal(C.money(12.3456, "£"), "£12.35");
-  assert.equal(C.money(0.000278, "£"), "£0.000278");
-  assert.equal(C.money(NaN, "£"), "n/a");
+  assert.equal(C.money(0.2, "$"), "$0.20");
+  assert.equal(C.money(12.3456, "$"), "$12.35");
+  assert.equal(C.money(0.000278, "$"), "$0.000278");
+  assert.equal(C.money(NaN, "$"), "n/a");
   assert.equal(C.sig(0, 3), "0");
 });

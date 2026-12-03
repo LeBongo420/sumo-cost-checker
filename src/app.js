@@ -71,7 +71,7 @@
     const feeInfo = C.attemptFee(state.fees ? state.fees.fees : []);
     const useful = state.chain ? C.usefulAttemptsPerHour(Number(state.chain.config.targetBlockTime)) : null;
     const rate = currentRate();
-    const price = state.price ? { gbp: state.price.gbp, usd: state.price.usd } : null;
+    const price = state.price ? { usd: state.price.usd } : null;
     const cost = C.costForRate(rate, feeInfo.lamports, price);
     const balanceSol = state.wallet ? C.lamportsToSol(state.wallet.lamports) : null;
     const runway = balanceSol != null ? C.runwayDays(balanceSol, cost.perDay.sol) : null;
@@ -99,7 +99,6 @@
       const tr = el("tr");
       tr.appendChild(el("th", { scope: "row" }, name));
       tr.appendChild(el("td", null, C.solText(c.sol)));
-      tr.appendChild(el("td", null, C.money(c.gbp, "\u00A3")));
       tr.appendChild(el("td", null, C.money(c.usd, "$")));
       body.appendChild(tr);
     }
@@ -108,10 +107,10 @@
     const parts = [];
     parts.push("At " + fmtInt(rate) + " attempt" + (rate === 1 ? "" : "s") + " an hour you would send " + fmtInt(cost.attemptsPerDay) +
       " a day. Each one costs about " + C.solText(cost.perAttempt.sol) +
-      (price ? " (" + C.money(cost.perAttempt.gbp, "\u00A3") + " or " + C.money(cost.perAttempt.usd, "$") + ")" : "") +
+      (price ? " (" + C.money(cost.perAttempt.usd, "$") + ")" : "") +
       (feeInfo.source === "recent" ? ", based on the median fee of the latest " + state.fees.fees.length + " submissions." : ", the standard 5,000 lamport fee, because recent fees could not be loaded."));
     parts.push("That is " + C.solText(cost.perDay.sol) + " a day" +
-      (price ? " (" + C.money(cost.perDay.gbp, "\u00A3") + " or " + C.money(cost.perDay.usd, "$") + " if the SOL were real)" : "") + ".");
+      (price ? " (" + C.money(cost.perDay.usd, "$") + " if the SOL were real)" : "") + ".");
     if (state.chain) {
       const reward = S.sumoFromRaw(state.chain.config.nextReward);
       const fps = C.feePerSumo(feeInfo.lamports, reward);
@@ -132,7 +131,7 @@
     const price = state.price;
     const feeSol = C.lamportsToSol(feeInfo.lamports);
     g.appendChild(stat("Typical fee per attempt", fmtInt(feeInfo.lamports) + " lamports",
-      C.solText(feeSol) + (price ? " = " + C.money(feeSol * price.gbp, "\u00A3") + " / " + C.money(feeSol * price.usd, "$") : "")));
+      C.solText(feeSol) + (price ? " = " + C.money(feeSol * price.usd, "$") : "")));
     if (f && f.fees.length) {
       g.appendChild(stat("Fee range, latest " + f.fees.length, fmtInt(Math.min.apply(null, f.fees)) + " to " + fmtInt(Math.max.apply(null, f.fees)) + " lamports"));
       const fs = C.failedShare(f.statuses);
@@ -164,7 +163,7 @@
       // Label sits beside the marker, on whichever side has room.
       const left = x > W / 2;
       const tx = left ? x - 14 : x + 14, ty = up ? y - 4 : y + 12;
-      return `<polygon class="mk" points="${tri}"></polygon><text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${left ? "end" : "start"}">${up ? "High" : "Low"} \u00A3${p[1].toFixed(2)}</text>`;
+      return `<polygon class="mk" points="${tri}"></polygon><text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${left ? "end" : "start"}">${up ? "High" : "Low"} $${p[1].toFixed(2)}</text>`;
     };
     const last = pts[pts.length - 1];
     return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">` +
@@ -173,7 +172,7 @@
       mk(st.max, true) + mk(st.min, false) +
       `<circle class="mk" cx="${sx(last[0]).toFixed(1)}" cy="${sy(last[1]).toFixed(1)}" r="5"></circle>` +
       `<text x="${L}" y="${H - 10}">${new Date(x0).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</text>` +
-      `<text x="${W - R}" y="${H - 10}" text-anchor="end">Now \u00A3${last[1].toFixed(2)}</text></svg>`;
+      `<text x="${W - R}" y="${H - 10}" text-anchor="end">Now $${last[1].toFixed(2)}</text></svg>`;
   }
   function renderPrice() {
     const g = $("price-grid");
@@ -181,7 +180,6 @@
     const p = state.price;
     if (p) {
       const arrow = (x) => (x > 0 ? "\u25B2 up " : x < 0 ? "\u25BC down " : "no change ") + Math.abs(x).toFixed(2) + "%";
-      g.appendChild(stat("1 SOL in GBP", C.money(p.gbp, "\u00A3"), arrow(p.gbpChange24h) + " in 24 hours"));
       g.appendChild(stat("1 SOL in USD", C.money(p.usd, "$"), arrow(p.usdChange24h) + " in 24 hours"));
       if (state.onchainUsd) {
         const gap = C.gapPct(p.usd, state.onchainUsd.usd);
@@ -196,13 +194,13 @@
     chart.innerHTML = chartSvg(h.points); // built only from numbers we computed
     const st = C.priceStats(h.points);
     const dayLabel = state.days === 1 ? "24 hours" : state.days + " days";
-    cap.textContent = "SOL in GBP over the last " + dayLabel + ": " + (st.changePct >= 0 ? "\u25B2 up " : "\u25BC down ") + Math.abs(st.changePct).toFixed(1) +
-      "%. Low \u00A3" + st.min[1].toFixed(2) + ", high \u00A3" + st.max[1].toFixed(2) + " (a " + st.rangePct.toFixed(1) + "% swing). This is why the GBP cost of the same fee moves a little from day to day.";
+    cap.textContent = "SOL in USD over the last " + dayLabel + ": " + (st.changePct >= 0 ? "\u25B2 up " : "\u25BC down ") + Math.abs(st.changePct).toFixed(1) +
+      "%. Low $" + st.min[1].toFixed(2) + ", high $" + st.max[1].toFixed(2) + " (a " + st.rangePct.toFixed(1) + "% swing). This is why the USD cost of the same fee moves a little from day to day.";
     chart.setAttribute("aria-label", cap.textContent);
     C.downsample(h.points, Math.min(10, h.points.length)).forEach((pt) => {
       const tr = el("tr");
       tr.appendChild(el("td", null, new Date(pt[0]).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })));
-      tr.appendChild(el("td", null, "\u00A3" + pt[1].toFixed(2)));
+      tr.appendChild(el("td", null, "$" + pt[1].toFixed(2)));
       body.appendChild(tr);
     });
   }
@@ -215,11 +213,11 @@
     } catch (e) {
       if (e.stale) {
         const s = e.stale.v.solana;
-        state.price = { gbp: s.gbp, usd: s.usd, gbpChange24h: s.gbp_24h_change, usdChange24h: s.usd_24h_change, fetchedAt: e.stale.t };
+        state.price = { usd: s.usd, usdChange24h: s.usd_24h_change, fetchedAt: e.stale.t };
         setMsg("price-msg", e.message + " Showing the last known price from " + timeOf(e.stale.t) + ".", "err");
       } else {
         state.price = null;
-        setMsg("price-msg", e.message + " GBP and USD figures are unavailable until it loads.", "err");
+        setMsg("price-msg", e.message + " USD figures are unavailable until it loads.", "err");
       }
     }
     try { state.onchainUsd = await gecko.solOnchainUsd(); } catch (e) { state.onchainUsd = null; }
@@ -227,7 +225,7 @@
     loadHistory();
   }
   async function loadHistory() {
-    try { state.history = await gecko.solHistory("gbp", state.days); }
+    try { state.history = await gecko.solHistory("usd", state.days); }
     catch (e) { state.history = null; $("chart-summary").textContent = e.message + " The price history chart is unavailable."; }
     renderPrice();
   }
@@ -258,7 +256,7 @@
     g.appendChild(stat("Blocks found, recent", fmtInt(w.blocksFound), "Among the latest " + w.submissionsChecked + " transactions on its SUMO account"));
     g.appendChild(stat("SUMO from those blocks", fmtInt(S.sumoFromRaw(w.rewardRaw)) + " SUMO"));
     g.appendChild(stat("Fees it paid for those", C.solText(C.lamportsToSol(w.feesPaidLamports)),
-      state.price && w.feesPaidLamports ? C.money(C.lamportsToSol(w.feesPaidLamports) * state.price.gbp, "\u00A3") + " if real" : ""));
+      state.price && w.feesPaidLamports ? C.money(C.lamportsToSol(w.feesPaidLamports) * state.price.usd, "$") + " if real" : ""));
     g.appendChild(stat("Last block found", w.lastFoundTime ? ago(w.lastFoundTime) : "none in the recent window"));
     $("wallet-note").textContent = "Only the most recent transactions are read, so older blocks are not counted. Blocks paid out to this wallet by someone else's miner are included." +
       (w.submissionsUnread ? " " + w.submissionsUnread + " transaction(s) could not be read (rate limit), so the counts may be a little low." : "");

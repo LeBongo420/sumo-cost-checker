@@ -7,21 +7,22 @@ const ok = (body) => ({ status: 200, ok: true, json: async () => body });
 
 test("key-free by default: public base URL and no key header", async () => {
   let seen;
-  const c = G.makeClient({ fetchImpl: async (url, init) => { seen = { url, init }; return ok({ solana: { gbp: 55.5, usd: 72.3, gbp_24h_change: -1, usd_24h_change: -1.4, last_updated_at: 1796191580 } }); } });
+  const c = G.makeClient({ fetchImpl: async (url, init) => { seen = { url, init }; return ok({ solana: { usd: 72.3, usd_24h_change: -1.4, last_updated_at: 1796191580 } }); } });
   const p = await c.solPrice();
   assert.match(seen.url, /^https:\/\/api\.coingecko\.com\/api\/v3\/simple\/price\?/);
   assert.match(seen.url, /ids=solana/);
-  assert.match(seen.url, /vs_currencies=gbp%2Cusd/);
+  assert.match(seen.url, /vs_currencies=usd/);
+  assert.doesNotMatch(seen.url, /gbp/);
   assert.equal(Object.keys(seen.init.headers).some((h) => /api-key/i.test(h)), false);
-  assert.equal(p.gbp, 55.5);
   assert.equal(p.usd, 72.3);
+  assert.equal(p.gbp, undefined);
   assert.equal(p.updatedAt, 1796191580000);
   assert.equal(c.usingKey, false);
 });
 
 test("a demo key goes in the demo header; a pro key uses the pro host and header", async () => {
   let a, b;
-  const body = { solana: { gbp: 1, usd: 1 } };
+  const body = { solana: { usd: 1 } };
   await G.makeClient({ key: "K1", keyType: "demo", fetchImpl: async (u, i) => { a = { u, i }; return ok(body); } }).solPrice();
   await G.makeClient({ key: "K2", keyType: "pro", fetchImpl: async (u, i) => { b = { u, i }; return ok(body); } }).solPrice();
   assert.equal(a.i.headers["x-cg-demo-api-key"], "K1");
@@ -33,21 +34,21 @@ test("a demo key goes in the demo header; a pro key uses the pro host and header
 
 test("the key never ends up in the cache", async () => {
   const cache = mem();
-  const c = G.makeClient({ key: "SECRETKEY", cache, fetchImpl: async () => ok({ solana: { gbp: 1, usd: 1 } }) });
+  const c = G.makeClient({ key: "SECRETKEY", cache, fetchImpl: async () => ok({ solana: { usd: 1 } }) });
   await c.solPrice();
   assert.ok(cache.m.size > 0);
   assert.doesNotMatch(JSON.stringify([...cache.m]), /SECRETKEY/);
 });
 
 test("history returns [time, price] points", async () => {
-  const c = G.makeClient({ fetchImpl: async (url) => { assert.match(url, /\/coins\/solana\/market_chart\?vs_currency=gbp&days=7/); return ok({ prices: [[1, 50], [2, 51]] }); } });
-  const h = await c.solHistory("gbp", 7);
+  const c = G.makeClient({ fetchImpl: async (url) => { assert.match(url, /\/coins\/solana\/market_chart\?vs_currency=usd&days=7/); return ok({ prices: [[1, 50], [2, 51]] }); } });
+  const h = await c.solHistory("usd", 7);
   assert.equal(h.points.length, 2);
 });
 
 test("history with too few points is an error", async () => {
   const c = G.makeClient({ fetchImpl: async () => ok({ prices: [] }) });
-  await assert.rejects(() => c.solHistory("gbp", 7), /no price history/);
+  await assert.rejects(() => c.solHistory("usd", 7), /no price history/);
 });
 
 test("onchain SOL price comes from the wrapped SOL address", async () => {
@@ -61,17 +62,17 @@ test("onchain SOL price comes from the wrapped SOL address", async () => {
 test("a rate limit gives a plain message and offers the last cached price", async () => {
   const cache = mem();
   let n = 0;
-  const c = G.makeClient({ cache, fetchImpl: async () => (++n === 1 ? ok({ solana: { gbp: 50, usd: 60 } }) : { status: 429, ok: false, json: async () => ({}) }) });
+  const c = G.makeClient({ cache, fetchImpl: async () => (++n === 1 ? ok({ solana: { usd: 60 } }) : { status: 429, ok: false, json: async () => ({}) }) });
   await c.solPrice();
   // expire the cache entry so the second call goes to the network
   for (const [k, v] of cache.m) cache.m.set(k, { t: v.t - 10 * 60_000, v: v.v });
-  await assert.rejects(() => c.solPrice(), (e) => /rate limit/.test(e.message) && e.stale && e.stale.v.solana.gbp === 50);
+  await assert.rejects(() => c.solPrice(), (e) => /rate limit/.test(e.message) && e.stale && e.stale.v.solana.usd === 60);
 });
 
 test("a fresh cache entry avoids a second request", async () => {
   const cache = mem();
   let n = 0;
-  const c = G.makeClient({ cache, fetchImpl: async () => { n++; return ok({ solana: { gbp: 50, usd: 60 } }); } });
+  const c = G.makeClient({ cache, fetchImpl: async () => { n++; return ok({ solana: { usd: 60 } }); } });
   await c.solPrice();
   const again = await c.solPrice();
   assert.equal(n, 1);
